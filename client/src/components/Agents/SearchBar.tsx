@@ -72,9 +72,9 @@ const SearchBar: React.FC<SearchBarProps> = ({ value, onSearch, className = '' }
         type="text"
         value={searchTerm}
         onChange={handleChange}
-        placeholder={localize('com_agents_search_placeholder')}
+        placeholder="Search MCP servers..."
         className="h-12 rounded-xl border-border-medium bg-transparent pl-12 pr-12 text-lg text-text-primary shadow-md transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary focus:border-border-heavy focus:shadow-lg focus:ring-0"
-        aria-label={localize('com_agents_search_aria')}
+        aria-label="Search MCP servers"
         aria-describedby="search-instructions search-results-count"
         autoComplete="off"
         spellCheck="false"
