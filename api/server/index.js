@@ -132,33 +132,33 @@ const startServer = async () => {
   }
 
   app.use('/oauth', routes.oauth);
-  /* API Endpoints */
+  /* API Endpoints - Simplified for MCP Marketplace */
   app.use('/api/auth', routes.auth);
-  app.use('/api/actions', routes.actions);
+  // app.use('/api/actions', routes.actions); // Removed - not needed for MCP marketplace
   app.use('/api/keys', routes.keys);
   app.use('/api/user', routes.user);
-  app.use('/api/search', routes.search);
+  // app.use('/api/search', routes.search); // Removed - web search disabled
   app.use('/api/messages', routes.messages);
   app.use('/api/convos', routes.convos);
-  app.use('/api/presets', routes.presets);
-  app.use('/api/prompts', routes.prompts);
-  app.use('/api/categories', routes.categories);
+  // app.use('/api/presets', routes.presets); // Removed - presets disabled
+  // app.use('/api/prompts', routes.prompts); // Removed - prompt library disabled
+  // app.use('/api/categories', routes.categories); // Removed - agent categories handled in MCP
   app.use('/api/endpoints', routes.endpoints);
-  app.use('/api/balance', routes.balance);
+  // app.use('/api/balance', routes.balance); // Removed - balance system disabled
   app.use('/api/models', routes.models);
   app.use('/api/config', routes.config);
-  app.use('/api/assistants', routes.assistants);
+  // app.use('/api/assistants', routes.assistants); // Removed - OpenAI assistants disabled
   app.use('/api/files', await routes.files.initialize());
   app.use('/images/', createValidateImageRequest(appConfig.secureImageLinks), routes.staticRoute);
   app.use('/api/share', routes.share);
   app.use('/api/roles', routes.roles);
-  app.use('/api/agents', routes.agents);
+  // app.use('/api/agents', routes.agents); // Removed - agent system replaced by MCP servers
   app.use('/api/banner', routes.banner);
-  app.use('/api/memories', routes.memories);
+  // app.use('/api/memories', routes.memories); // Removed - memories disabled
   app.use('/api/permissions', routes.accessPermissions);
 
   app.use('/api/tags', routes.tags);
-  app.use('/api/mcp', routes.mcp);
+  app.use('/api/mcp', routes.mcp); // MCP Server marketplace - core functionality
 
   app.use(ErrorController);
 

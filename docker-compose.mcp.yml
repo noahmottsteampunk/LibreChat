@@ -1,0 +1,46 @@
+# LibreChat MCP Server Marketplace Configuration
+# Simplified docker-compose for MCP Server marketplace deployment
+
+services:
+  api:
+    container_name: LibreChat-MCP-Marketplace
+    ports:
+      - "${PORT:-3080}:${PORT:-3080}"
+    depends_on:
+      - mongodb
+      - meilisearch
+    image: ghcr.io/danny-avila/librechat-dev:latest
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - HOST=0.0.0.0
+      - MONGO_URI=mongodb://mongodb:27017/LibreChat
+      - MEILI_HOST=http://meilisearch:7700
+    volumes:
+      - type: bind
+        source: ./.env
+        target: /app/.env
+      - ./images:/app/client/public/images
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+  mongodb:
+    container_name: mcp-mongodb
+    image: mongo:8.0.17
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./data-node:/data/db
+    command: mongod --noauth
+  meilisearch:
+    container_name: mcp-meilisearch
+    image: getmeili/meilisearch:v1.12.3
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      - MEILI_HOST=http://meilisearch:7700
+      - MEILI_NO_ANALYTICS=true
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:-DrhYf7zENyR6AlUCKmnz0eYASOQdl6zxH7s7MKFSfFCt}
+    volumes:
+      - ./meili_data_v1.12:/meili_data
