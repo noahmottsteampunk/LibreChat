@@ -1,5 +1,6 @@
 import React from 'react';
-import { useGetMCPServersQuery } from '~/data-provider';
+import { useMarketplaceAgentsInfiniteQuery } from '~/data-provider';
+import { PermissionBits } from 'librechat-data-provider';
 import MCPServerCard from './MCPServerCard';
 import { Spinner } from '@librechat/client';
 
@@ -14,9 +15,12 @@ const MCPServerGrid: React.FC<MCPServerGridProps> = ({
   onSelectServer,
   scrollElementRef,
 }) => {
-  const { data: servers, isLoading, error } = useGetMCPServersQuery({
+  const { data, isLoading, error } = useMarketplaceAgentsInfiniteQuery({
+    requiredPermission: PermissionBits.VIEW,
     search: searchQuery,
+    limit: 20,
   });
+  const servers = data?.pages.flatMap((page) => page.data) || [];
 
   if (isLoading) {
     return (

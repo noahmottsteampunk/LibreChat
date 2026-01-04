@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Label, OGDialog, OGDialogTrigger, Button } from '@librechat/client';
+import { Label, OGDialog, OGDialogTrigger } from '@librechat/client';
 import { PlugZap, Check } from 'lucide-react';
-import { useLocalize } from '~/hooks';
+import { useGetMCPConnectionStatusQuery } from '~/data-provider/queries/mcp';
 import { cn } from '~/utils';
 import MCPServerDetail from './MCPServerDetail';
 
@@ -12,9 +12,10 @@ interface MCPServerCardProps {
 }
 
 const MCPServerCard: React.FC<MCPServerCardProps> = ({ server, onSelect, className = '' }) => {
-  const localize = useLocalize();
   const [isOpen, setIsOpen] = useState(false);
-  const [isConnected, setIsConnected] = useState(false);
+  const { data: connectionStatus } = useGetMCPConnectionStatusQuery();
+  const serverName = server.mcpServerNames?.[0] || server.name;
+  const isConnected = connectionStatus?.[serverName]?.connected || false;
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
@@ -77,7 +78,7 @@ const MCPServerCard: React.FC<MCPServerCardProps> = ({ server, onSelect, classNa
         </div>
       </OGDialogTrigger>
 
-      <MCPServerDetail server={server} isConnected={isConnected} setIsConnected={setIsConnected} />
+      <MCPServerDetail server={server} />
     </OGDialog>
   );
 };

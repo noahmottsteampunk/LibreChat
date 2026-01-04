@@ -9,22 +9,24 @@ import {
 } from '@librechat/client';
 import { PlugZap, CheckCircle2, XCircle } from 'lucide-react';
 import { useLocalize } from '~/hooks';
+import { useConnectMCPServerMutation, useDisconnectMCPServerMutation, useGetMCPConnectionStatusQuery } from '~/data-provider/queries/mcp';
 import MCPConfigDialog from './MCPConfigDialog';
 
 interface MCPServerDetailProps {
   server: any;
-  isConnected: boolean;
-  setIsConnected: (connected: boolean) => void;
 }
 
 const MCPServerDetail: React.FC<MCPServerDetailProps> = ({
   server,
-  isConnected,
-  setIsConnected,
 }) => {
   const localize = useLocalize();
-  const [isConnecting, setIsConnecting] = useState(false);
   const [showConfigDialog, setShowConfigDialog] = useState(false);
+  const { data: connectionStatus } = useGetMCPConnectionStatusQuery();
+  const connectMutation = useConnectMCPServerMutation();
+  const disconnectMutation = useDisconnectMCPServerMutation();
+
+  const serverName = server.mcpServerNames?.[0] || server.name;
+  const isConnected = connectionStatus?.[serverName]?.connected || false;
 
   const handleConnect = async () => {
     if (server.requires_config) {
@@ -32,28 +34,18 @@ const MCPServerDetail: React.FC<MCPServerDetailProps> = ({
       return;
     }
 
-    setIsConnecting(true);
     try {
-      // TODO: Implement actual connection logic
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      setIsConnected(true);
+      await connectMutation.mutateAsync(serverName);
     } catch (error) {
       console.error('Failed to connect to MCP server:', error);
-    } finally {
-      setIsConnecting(false);
     }
   };
 
   const handleDisconnect = async () => {
-    setIsConnecting(true);
     try {
-      // TODO: Implement actual disconnection logic
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setIsConnected(false);
+      await disconnectMutation.mutateAsync(serverName);
     } catch (error) {
       console.error('Failed to disconnect from MCP server:', error);
-    } finally {
-      setIsConnecting(false);
     }
   };
 
@@ -94,10 +86,10 @@ const MCPServerDetail: React.FC<MCPServerDetailProps> = ({
 
             <Button
               onClick={isConnected ? handleDisconnect : handleConnect}
-              disabled={isConnecting}
+              disabled={connectMutation.isLoading || disconnectMutation.isLoading}
               variant={isConnected ? 'outline' : 'submit'}
             >
-              {isConnecting ? (
+              {(connectMutation.isLoading || disconnectMutation.isLoading) ? (
                 <>
                   <Spinner className="mr-2 h-4 w-4" />
                   {isConnected ? 'Disconnecting...' : 'Connecting...'}
